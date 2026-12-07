@@ -133,7 +133,7 @@ SnapTask/
 
 | 메인 화면 | 분석 결과 및 실행 | 캘린더 자동 등록 | 예약 알림 수신 |
 | :---: | :---: | :---: | :---: |
-| ![메인 화면](docs/images/main.png) | ![분석 결과](docs/images/result.png) | ![캘린더 등록](docs/images/calendar.png) | ![알림 수신](docs/images/notification.png) |
+| ![메인 화면](docs/main.png) | ![분석 결과](docs/result.png) | ![캘린더 등록](docs/calendar.png) | ![알림 수신](docs/notification.png) |
 
 ## 11. 한계와 향후 계획
 

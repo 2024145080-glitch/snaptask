@@ -1,0 +1,281 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000011 /* ActionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000010 /* ActionService.swift */; };
+		000000000000000000000013 /* AnalyzeScreenshotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000012 /* AnalyzeScreenshotIntent.swift */; };
+		000000000000000000000015 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* ContentView.swift */; };
+		000000000000000000000017 /* History.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016 /* History.swift */; };
+		000000000000000000000019 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000018 /* Models.swift */; };
+		00000000000000000000001B /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001A /* OCRService.swift */; };
+		00000000000000000000001D /* RuleBasedAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001C /* RuleBasedAnalyzer.swift */; };
+		00000000000000000000001F /* SnapTaskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001E /* SnapTaskApp.swift */; };
+		2A828CCF30C6DB0F00E3F0A9 /* IntentClassifier.mlmodel in Sources */ = {isa = PBXBuildFile; fileRef = 2A828CCE30C6DB0F00E3F0A9 /* IntentClassifier.mlmodel */; };
+		2A828CD130C6DBBB00E3F0A9 /* IntentMLService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A828CD030C6DBBB00E3F0A9 /* IntentMLService.swift */; };
+		2AA486C530C69F9300C16B2C /* HybridAIAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA486C430C69F9300C16B2C /* HybridAIAnalyzer.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000006 /* SnapTask.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SnapTask.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000010 /* ActionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionService.swift; sourceTree = "<group>"; };
+		000000000000000000000012 /* AnalyzeScreenshotIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzeScreenshotIntent.swift; sourceTree = "<group>"; };
+		000000000000000000000014 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		000000000000000000000016 /* History.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = History.swift; sourceTree = "<group>"; };
+		000000000000000000000018 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		00000000000000000000001A /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
+		00000000000000000000001C /* RuleBasedAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleBasedAnalyzer.swift; sourceTree = "<group>"; };
+		00000000000000000000001E /* SnapTaskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapTaskApp.swift; sourceTree = "<group>"; };
+		2A828CCE30C6DB0F00E3F0A9 /* IntentClassifier.mlmodel */ = {isa = PBXFileReference; lastKnownFileType = file.mlmodel; name = IntentClassifier.mlmodel; path = ../../IntentClassifier.mlmodel; sourceTree = "<group>"; };
+		2A828CD030C6DBBB00E3F0A9 /* IntentMLService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentMLService.swift; sourceTree = "<group>"; };
+		2A828CD230C7323E00E3F0A9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		2AA486C430C69F9300C16B2C /* HybridAIAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HybridAIAnalyzer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00000000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				2A828CD230C7323E00E3F0A9 /* README.md */,
+				000000000000000000000004 /* SnapTask */,
+				000000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000006 /* SnapTask.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 /* SnapTask */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000010 /* ActionService.swift */,
+				000000000000000000000012 /* AnalyzeScreenshotIntent.swift */,
+				000000000000000000000014 /* ContentView.swift */,
+				000000000000000000000016 /* History.swift */,
+				000000000000000000000018 /* Models.swift */,
+				00000000000000000000001A /* OCRService.swift */,
+				00000000000000000000001C /* RuleBasedAnalyzer.swift */,
+				2AA486C430C69F9300C16B2C /* HybridAIAnalyzer.swift */,
+				2A828CCE30C6DB0F00E3F0A9 /* IntentClassifier.mlmodel */,
+				2A828CD030C6DBBB00E3F0A9 /* IntentMLService.swift */,
+				00000000000000000000001E /* SnapTaskApp.swift */,
+			);
+			path = SnapTask;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000005 /* SnapTask */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000008 /* Build configuration list for PBXNativeTarget "SnapTask" */;
+			buildPhases = (
+				00000000000000000000000D /* Sources */,
+				00000000000000000000000E /* Frameworks */,
+				00000000000000000000000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SnapTask;
+			productName = SnapTask;
+			productReference = 000000000000000000000006 /* SnapTask.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1400;
+				LastUpgradeCheck = 1400;
+			};
+			buildConfigurationList = 000000000000000000000007 /* Build configuration list for PBXProject "SnapTask" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ko,
+				Base,
+			);
+			mainGroup = 000000000000000000000002;
+			productRefGroup = 000000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000005 /* SnapTask */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00000000000000000000000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		00000000000000000000000D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000011 /* ActionService.swift in Sources */,
+				000000000000000000000013 /* AnalyzeScreenshotIntent.swift in Sources */,
+				2AA486C530C69F9300C16B2C /* HybridAIAnalyzer.swift in Sources */,
+				000000000000000000000015 /* ContentView.swift in Sources */,
+				2A828CD130C6DBBB00E3F0A9 /* IntentMLService.swift in Sources */,
+				000000000000000000000017 /* History.swift in Sources */,
+				2A828CCF30C6DB0F00E3F0A9 /* IntentClassifier.mlmodel in Sources */,
+				000000000000000000000019 /* Models.swift in Sources */,
+				00000000000000000000001B /* OCRService.swift in Sources */,
+				00000000000000000000001D /* RuleBasedAnalyzer.swift in Sources */,
+				00000000000000000000001F /* SnapTaskApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		00000000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		00000000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "승인한 약속을 캘린더에 등록합니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "스크린샷을 기기 안에서 분석합니다.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.SnapTask;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		00000000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "승인한 약속을 캘린더에 등록합니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "스크린샷을 기기 안에서 분석합니다.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.SnapTask;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000007 /* Build configuration list for PBXProject "SnapTask" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000009 /* Debug */,
+				00000000000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000008 /* Build configuration list for PBXNativeTarget "SnapTask" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000B /* Debug */,
+				00000000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

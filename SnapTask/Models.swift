@@ -22,9 +22,11 @@ struct AnalysisResult: Codable {
     var date: Date?
     var location: String?
     var account: String?
+    var bankName: String? = nil
+    var amount: String? = nil
     var maskedText: String
-    var confidenceScore: Double = 1.0
-    var piiMasked: Bool = true
+    var confidenceScore: Double = 0.95
+    var piiMasked: Bool = false
 }
 
 protocol IntentAnalyzer {

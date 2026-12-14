@@ -5,62 +5,75 @@ import CoreML
 struct RuleBasedAnalyzer: IntentAnalyzer {
     private let hyphenAccountPattern = #"(?<!\d)(?!01[016789]-)\d{2,6}-\d{2,6}-\d{2,8}(-\d{1,3})?(?!\d)"#
     private let plainAccountPattern = #"(?<!\d)(?!01[016789])\d{10,14}(?!\d)"#
-    private let bankKeywordPattern = "(은행|계좌|입금|송금|카카오뱅크|토스뱅크|케이뱅크|국민|신한|우리|하나|농협|기업|새마을|우체국)"
+    private let bankKeywordPattern = "(카카오뱅크|토스뱅크|케이뱅크|국민은행|신한은행|우리은행|하나은행|농협은행|기업은행|새마을금고|우체국|국민|신한|우리|하나|농협|기업|토스|카카오|은행|계좌|입금|송금)"
 
-    private let nlModel: NLModel? = {
-        guard let coreMLModel = try? IntentClassifier(configuration: MLModelConfiguration()).model else { return nil }
-        return try? NLModel(mlModel: coreMLModel)
-    }()
+    private let nlModel: NLModel? = nil
 
     func analyze(_ text: String, now: Date = Date()) -> AnalysisResult {
-        let hasBank = firstMatch(bankKeywordPattern, in: text) != nil
+        // 1. 메시지 상단 타임스탬프 제거 및 줄바꿈 한글 정규화
+        let cleanedLines = text.split(separator: "\n").map(String.init).filter { line in
+            firstMatch(#"^(?:Today|Yesterday|\d{1,2}/\d{1,2})\s+\d{1,2}:\d{2}\s*(?:AM|PM)$"#, in: line) == nil
+        }
+        let bodyText = cleanedLines.joined(separator: "\n")
+        let normalizedText = bodyText.replacingOccurrences(
+            of: #"([가-힣])\n([가-힣])"#,
+            with: "$1$2",
+            options: .regularExpression
+        )
+
+        // 2. 계좌 + 은행명 + 금액 추출
+        let bankMatch = firstMatch(bankKeywordPattern, in: normalizedText)?[0]
+        let hasBank = bankMatch != nil
         let account: String?
         if hasBank {
-            account = firstMatch(hyphenAccountPattern, in: text)?[0]
-                ?? firstMatch(plainAccountPattern, in: text)?[0]
+            account = firstMatch(hyphenAccountPattern, in: normalizedText)?[0]
+                ?? firstMatch(plainAccountPattern, in: normalizedText)?[0]
         } else {
             account = nil
         }
 
-        // 역/동/구 + 출구 번호 또는 뒤따르는 한글/영문 상호명(1~2단어)까지 포착 후 불필요한 조사·어미 제거
-        let locationPattern = #"[가-힣A-Za-z0-9]+(?:역|동|구)(?:\s*\d+번\s*출구)?(?:\s+[가-힣A-Za-z0-9]+){0,2}"#
-        let rawLocation = firstMatch(locationPattern, in: text)?[0]
-        let location = rawLocation?.replacingOccurrences(
-            of: #"\s*(?:에서|어때|어때요|가자|보자|앞|근처|쪽)$"#,
-            with: "",
-            options: .regularExpression
-        )
-
-        let date = findDate(text, now: now)
-
-        let aiPrediction = predictIntentWithAI(text)
-        let intent: IntentType
-        let finalConfidence: Double
-
-        if let ai = aiPrediction, ai.confidence >= 0.65 {
-            intent = ai.intent
-            finalConfidence = ai.confidence
+        let bankName: String?
+        if let rawBank = bankMatch, !["은행", "계좌", "입금", "송금"].contains(rawBank) {
+            bankName = rawBank.hasSuffix("은행") || rawBank.hasSuffix("뱅크") || rawBank.hasSuffix("금고") || rawBank.hasSuffix("우체국")
+                ? rawBank : "\(rawBank)은행"
         } else {
-            if account != nil { intent = .account }
-            else if date != nil { intent = .appointment }
-            else if location != nil { intent = .place }
-            else { intent = .todo }
-            finalConfidence = 0.95
+            bankName = nil
         }
+
+        let amount = firstMatch(#"(\d{1,3}(?:,\d{3})+|\d+)\s*원"#, in: normalizedText)?[0]
+
+        // 3. 장소 + 가게명 정밀 추출 (판교동만 뜨는 현상 해결)
+        let location = extractFullLocation(from: normalizedText)
+
+        // 4. 날짜 및 의도 판별
+        let date = findDate(normalizedText, now: now)
+        let intent: IntentType
+        if account != nil { intent = .account }
+        else if date != nil { intent = .appointment }
+        else if location != nil { intent = .place }
+        else { intent = .todo }
 
         let masked = mask(text, hasBank: hasBank)
 
+        // 5. 제목 생성
         let title: String
-        switch intent {
-        case .appointment:
-            title = location.map { "\($0) 약속" } ?? "약속"
-        case .account:
-            title = "송금하기"
-        case .place:
-            title = location ?? "장소"
-        case .todo:
-            let firstLine = String(masked.split(separator: "\n").first ?? "할 일")
-            title = cleanTodoTitle(firstLine)
+        if let tagMatch = firstMatch(#"(\[(?!Web발신|국외발신|국제발신)[가-힣A-Za-z0-9\s]+\]\s*[가-힣A-Za-z0-9]+)"#, in: normalizedText) {
+            title = tagMatch[1].trimmingCharacters(in: .whitespacesAndNewlines)
+        } else {
+            switch intent {
+            case .appointment:
+                title = location.map { "\($0) 약속" } ?? "약속"
+            case .account:
+                if let b = bankName, let a = amount { title = "\(b) \(a) 송금" }
+                else if let b = bankName { title = "\(b) 송금" }
+                else if let a = amount { title = "\(a) 송금" }
+                else { title = "송금하기" }
+            case .place:
+                title = location ?? "장소"
+            case .todo:
+                let firstLine = String(masked.split(separator: "\n").first ?? "할 일")
+                title = cleanTodoTitle(firstLine)
+            }
         }
 
         return AnalysisResult(
@@ -69,25 +82,87 @@ struct RuleBasedAnalyzer: IntentAnalyzer {
             date: date,
             location: location,
             account: account,
+            bankName: bankName,
+            amount: amount,
             maskedText: masked,
-            confidenceScore: finalConfidence,
+            confidenceScore: 0.95,
             piiMasked: masked != text
         )
     }
 
-    /// 할 일 제목에서 날짜·시간·마감 수식어를 깔끔하게 제거합니다.
+    /// 지역명(판교동/강남역) 뒤에 붙은 실제 가게 이름까지 끝까지 결합해서 추출
+    private func extractFullLocation(from text: String) -> String? {
+        // 1순위: 건물/호실 (예: ICT공학관 206호)
+        if let building = firstMatch(#"[가-힣A-Za-z0-9]+(?:공학관|관|센터|빌딩|타워|캠퍼스|학교)\s*\d*호?"#, in: text)?[0] {
+            return building
+        }
+
+        // 2순위: 지역(판교동, 판교역, 분당구 등) + 뒤따르는 가게명 전체
+        let areaWithStorePattern = #"([가-힣A-Za-z0-9]+(?:역|동|구|로|길))(?:\s*\d+(?:번\s*출구|길|번길)?)?(?:\s+([가-힣A-Za-z0-9&·]+(?:\s+[가-힣A-Za-z0-9&·]+){0,2}))?"#
+        if let m = firstMatch(areaWithStorePattern, in: text) {
+            let area = m[1]
+            var store = m[2].replacingOccurrences(
+                of: #"\s*(?:에서|에|로|으로|어때|어때요|가자|보자|만나|앞|근처|쪽|입니다|이에요|예요)$"#,
+                with: "",
+                options: .regularExpression
+            ).trimmingCharacters(in: .whitespacesAndNewlines)
+
+            // 불필요한 일반 동사/시간 단어 필터링
+            let stopWords = ["오늘", "내일", "모레", "오전", "오후", "저녁", "점심", "약속", "회의", "미팅"]
+            if stopWords.contains(store) { store = "" }
+
+            if !store.isEmpty {
+                return "\(area) \(store)"
+            }
+
+            // "판교동"만 잡혔을 때, 문장 내 다른 곳에 가게/업종 키워드나 NLTagger 기관명이 있으면 결합
+            if let storeOnly = extractStoreName(from: text), !storeOnly.contains(area) {
+                return "\(area) \(storeOnly)"
+            }
+            return area
+        }
+
+        // 3순위: 지역명 없이 가게 이름만 있는 경우 (예: "스타벅스 판교점", "블루보틀")
+        return extractStoreName(from: text)
+    }
+
+    private func extractStoreName(from text: String) -> String? {
+        // 업종/지점 접미사 매칭
+        let storePattern = #"[가-힣A-Za-z0-9]+(?:\s+[가-힣A-Za-z0-9]+)?(?:점|카페|커피|식당|레스토랑|베이커리|스튜디오|라운지|호텔|병원|약국|극장|공원)"#
+        if let found = firstMatch(storePattern, in: text)?[0] {
+            return found.replacingOccurrences(
+                of: #"\s*(?:에서|에|가자|보자)$"#,
+                with: "",
+                options: .regularExpression
+            )
+        }
+
+        // Apple 내장 NLTagger로 상호명/장소명 추출
+        let tagger = NLTagger(tagSchemes: [.nameType])
+        tagger.string = text
+        var detected: String?
+        let options: NLTagger.Options = [.omitPunctuation, .omitWhitespace, .joinNames]
+        tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .nameType, options: options) { tag, range in
+            if tag == .organizationName || tag == .placeName {
+                let word = String(text[range]).trimmingCharacters(in: .whitespacesAndNewlines)
+                if word.count >= 2 {
+                    detected = word
+                    return false
+                }
+            }
+            return true
+        }
+        return detected
+    }
+
     private func cleanTodoTitle(_ rawTitle: String) -> String {
         var cleaned = rawTitle
-
-        // 1단계: "~까지 / ~전까지"로 끝나는 날짜·시간 수식어 덩어리 전체 제거
         let deadlineChunkPattern = #"(?:(?:이번\s?주|다음\s?주|담주)\s*)?(?:[월화수목금토일]요일|\d{1,2}월\s*\d{1,2}일|오늘|내일|모레)?\s*(?:자정|정오|(?:오전|오후|아침|점심|저녁|밤)?\s*\d{1,2}(?::\d{2}|시(?:\s*\d{1,2}분|\s*반)?))\s*(?:전\s*까지|까지|마감)\s*"#
         cleaned = cleaned.replacingOccurrences(of: deadlineChunkPattern, with: "", options: .regularExpression)
 
-        // 2단계: 시간 없이 날짜만 "~까지"로 적힌 경우 제거
         let dayOnlyDeadlinePattern = #"(?:(?:이번\s?주|다음\s?주|담주)\s*)?(?:[월화수목금토일]요일|\d{1,2}월\s*\d{1,2}일|오늘|내일|모레)\s*(?:전\s*까지|까지|마감)\s*"#
         cleaned = cleaned.replacingOccurrences(of: dayOnlyDeadlinePattern, with: "", options: .regularExpression)
 
-        // 3단계: "까지" 없이 문장 앞/뒤에 붙은 날짜·시간 표현 제거
         let standaloneDateTimePattern = #"(?:(?:이번\s?주|다음\s?주|담주)\s*)?(?:[월화수목금토일]요일|\d{1,2}월\s*\d{1,2}일|오늘|내일|모레)\s*(?:자정|정오|(?:오전|오후|아침|점심|저녁|밤)?\s*\d{1,2}(?::\d{2}|시(?:\s*\d{1,2}분|\s*반)?))?\s*"#
         cleaned = cleaned.replacingOccurrences(of: standaloneDateTimePattern, with: "", options: .regularExpression)
 
@@ -98,23 +173,6 @@ struct RuleBasedAnalyzer: IntentAnalyzer {
         return cleaned.isEmpty ? rawTitle : cleaned
     }
 
-    private func predictIntentWithAI(_ text: String) -> (intent: IntentType, confidence: Double)? {
-        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleaned.isEmpty,
-              let nlModel = nlModel,
-              let label = nlModel.predictedLabel(for: cleaned) else { return nil }
-
-        let confidence = nlModel.predictedLabelHypotheses(for: cleaned, maximumCount: 1)[label] ?? 0.0
-        switch label {
-        case "APPOINTMENT_SCHEDULE": return (.appointment, confidence)
-        case "BANK_TRANSFER": return (.account, confidence)
-        case "PLACE": return (.place, confidence)
-        case "TODO": return (.todo, confidence)
-        default: return nil
-        }
-    }
-
-    /// "2026년 12월 7일" 같은 연도 표기 줄(메모 작성일 등)은 건너뛰고, 줄 단위로 날짜와 시간을 찾습니다.
     func findDate(_ text: String, now: Date) -> Date? {
         let lines = text.split(separator: "\n").map(String.init)
         let candidates = lines.filter {
@@ -147,7 +205,6 @@ struct RuleBasedAnalyzer: IntentAnalyzer {
         return out
     }
 
-    /// 지원: "10월 9일", "내일", "모레", "(이번 주|다음 주) 금요일" + "저녁 7시 30분", "19시", "자정", "정오", 시간 단독("밤 12시 반")
     func parseDate(_ text: String, now: Date) -> Date? {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
@@ -215,7 +272,6 @@ struct RuleBasedAnalyzer: IntentAnalyzer {
         return resultDate
     }
 
-    /// [전체, 그룹1, 그룹2 ...] (없는 그룹은 빈 문자열)
     private func firstMatch(_ pattern: String, in text: String) -> [String]? {
         guard let re = try? NSRegularExpression(pattern: pattern),
               let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
